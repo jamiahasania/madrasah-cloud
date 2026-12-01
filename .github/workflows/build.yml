@@ -29,7 +29,7 @@ jobs:
           echo "APP_DIR=$ROOT" >> $GITHUB_ENV
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install
         working-directory: ${{ env.APP_DIR }}
 
       - name: Build application
