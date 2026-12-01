@@ -1,0 +1,43 @@
+
+name: Build Madrasa Software
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'madrasah-supabase-source-configured.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Extract source ZIP
+        run: |
+          mkdir source
+          unzip -q madrasah-supabase-source-configured.zip -d source
+          ROOT=$(find source -name package.json -not -path '*/node_modules/*' | head -1 | xargs dirname)
+          echo "APP_DIR=$ROOT" >> $GITHUB_ENV
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: ${{ env.APP_DIR }}
+
+      - name: Build application
+        run: npm run build
+        working-directory: ${{ env.APP_DIR }}
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: madrasah-dist
+          path: ${{ env.APP_DIR }}/dist/
