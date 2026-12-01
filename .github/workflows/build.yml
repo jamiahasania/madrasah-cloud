@@ -29,7 +29,7 @@ jobs:
           echo "APP_DIR=$ROOT" >> $GITHUB_ENV
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
         working-directory: ${{ env.APP_DIR }}
 
       - name: Build application
